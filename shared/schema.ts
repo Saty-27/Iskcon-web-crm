@@ -114,6 +114,18 @@ export const events = pgTable("events", {
   imageUrl: text("image_url").default("").notNull(),
   imageAlt: text("image_alt"), // SEO alt text for event image
   readMoreUrl: text("read_more_url"),
+  // Pretty URL for the public seva page, e.g. /event/happy-new-year-2027
+  slug: text("slug").unique(),
+  // Long-form introduction shown above the seva categories
+  introText: text("intro_text"),
+  // Scripture panel at the foot of the seva page
+  quoteImageUrl: text("quote_image_url"),
+  quoteImageAlt: text("quote_image_alt"),
+  // Editable notes shown around the offline payment block
+  taxNote: text("tax_note"),
+  receiptNote: text("receipt_note"),
+  supportNote: text("support_note"),
+  offlineNote: text("offline_note"),
   isActive: boolean("is_active").default(true).notNull(),
   suggestedAmounts: json("suggested_amounts").$type<number[] | null>(),
   customDonationEnabled: boolean("custom_donation_enabled").default(true).notNull(),
@@ -136,6 +148,8 @@ export const insertEventSchema = createInsertSchema(events).omit({
 export const eventDonationCards = pgTable("event_donation_cards", {
   id: serial("id").primaryKey(),
   eventId: integer("event_id").references(() => events.id, { onDelete: 'cascade' }).notNull(),
+  // Which seva group this amount belongs to. Null keeps older rows working.
+  sevaCategoryId: integer("seva_category_id"),
   title: text("title").notNull(),
   amount: integer("amount").notNull(),
   description: text("description"),
@@ -152,6 +166,51 @@ export const insertEventDonationCardSchema = createInsertSchema(eventDonationCar
   updatedAt: true,
 });
 
+// Seva groups within one event, e.g. Anna Daan or Gau Seva.
+export const eventSevaCategories = pgTable("event_seva_categories", {
+  id: serial("id").primaryKey(),
+  eventId: integer("event_id").references(() => events.id, { onDelete: 'cascade' }).notNull(),
+  name: text("name").notNull(),
+  subtitle: text("subtitle"),
+  description: text("description"),
+  imageUrl: text("image_url"),
+  imageAlt: text("image_alt"),
+  isActive: boolean("is_active").default(true).notNull(),
+  sortOrder: integer("sort_order").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type EventSevaCategory = typeof eventSevaCategories.$inferSelect;
+export type InsertEventSevaCategory = typeof eventSevaCategories.$inferInsert;
+
+export const insertEventSevaCategorySchema = createInsertSchema(eventSevaCategories).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+// Scripture verses shown at the foot of an event's seva page.
+export const eventQuotes = pgTable("event_quotes", {
+  id: serial("id").primaryKey(),
+  eventId: integer("event_id").references(() => events.id, { onDelete: 'cascade' }).notNull(),
+  reference: text("reference").notNull(),
+  text: text("text").notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  sortOrder: integer("sort_order").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type EventQuote = typeof eventQuotes.$inferSelect;
+export type InsertEventQuote = typeof eventQuotes.$inferInsert;
+
+export const insertEventQuoteSchema = createInsertSchema(eventQuotes).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Event bank details table - specific bank details per event
 export const eventBankDetails = pgTable("event_bank_details", {
   id: serial("id").primaryKey(),
@@ -162,6 +221,9 @@ export const eventBankDetails = pgTable("event_bank_details", {
   ifscCode: text("ifsc_code").notNull(),
   swiftCode: text("swift_code"),
   qrCodeUrl: text("qr_code_url"),
+  upiId: text("upi_id"),
+  upiQrCodeUrl: text("upi_qr_code_url"),
+  paytmLink: text("paytm_link"),
   isActive: boolean("is_active").default(true).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
@@ -304,6 +366,9 @@ export const donations = pgTable("donations", {
   address: text("address"),
   panCard: text("pan_card"),
   message: text("message"),
+  // Human-readable label for what was given, e.g.
+  // "Happy New Year 2027 - Anna Daan - 25 Meals"
+  purpose: text("purpose"),
   paymentId: text("payment_id"),
   status: text("status").default("pending").notNull(),
   paymentGatewayResponse: text("payment_gateway_response"),

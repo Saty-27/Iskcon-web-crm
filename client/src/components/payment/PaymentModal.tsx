@@ -24,6 +24,9 @@ interface PaymentModalProps {
     imageUrl: string;
   };
   customAmount?: number;
+  /** Full label for what is being given, e.g.
+   *  "Happy New Year 2027 - Anna Daan - 25 Meals". Stored on the donation. */
+  purpose?: string;
   donationCategory?: DonationCategory;
   event?: Event;
 }
@@ -34,6 +37,7 @@ const PaymentModal = ({
   donationCard,
   eventDonationCard,
   customAmount,
+  purpose,
   donationCategory,
   event
 }: PaymentModalProps) => {
@@ -159,7 +163,8 @@ const PaymentModal = ({
         cardId: donationCard?.id,
         eventId: eventDonationCard?.eventId || event?.id,
         eventCardId: eventDonationCard?.id,
-        isCustomAmount: Boolean(customAmount)
+        isCustomAmount: Boolean(customAmount),
+        purpose: purpose || getMainHeading()
       };
 
       // Create PayU payment request
@@ -228,6 +233,7 @@ const PaymentModal = ({
   };
 
   const getMainHeading = () => {
+    if (purpose) return purpose;
     if (event) return `${event.title} - ${getDonationTitle()}`;
     if (donationCategory) return `${donationCategory.name} - ${getDonationTitle()}`;
     return getDonationTitle();

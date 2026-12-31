@@ -10,6 +10,7 @@ import Home from "@/pages/Home";
 import Donate from "@/pages/Donate";
 import CategoryDonation from "@/pages/CategoryDonation";
 import EventDonation from "@/pages/EventDonation";
+import EventSeva from "@/pages/EventSeva";
 import PaymentSuccess from "@/pages/PaymentSuccess";
 import PaymentFailure from "@/pages/PaymentFailure";
 import Contact from "@/pages/Contact";
@@ -71,6 +72,7 @@ function Router() {
         <Route path="/donate/payment-gateway" component={PaymentGateway} />
         <Route path="/donate/payment-failed" component={PaymentFailed} />
         <Route path="/donate/event/:eventId" component={EventDonation} />
+        <Route path="/event/:slug" component={EventSeva} />
         <Route path="/donate/category/:categoryId" component={CategoryDonation} />
         <Route path="/donate/:categoryId" component={CategoryDonation} />
         
