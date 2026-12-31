@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams, Link } from "wouter";
 import { Helmet } from "react-helmet";
@@ -116,6 +116,22 @@ export default function EventSeva() {
   const { slug } = useParams();
 
   const [activeCategoryId, setActiveCategoryId] = useState<number | null>(null);
+  const amountsRef = useRef<HTMLElement>(null);
+
+  // Picking a seva card changes the list further down the page, which is
+  // easy to miss, so bring that list into view as well.
+  const selectCategory = (id: number, scroll = false) => {
+    setActiveCategoryId(id);
+    if (!scroll) return;
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Wait for the new list to render before measuring where to scroll.
+    requestAnimationFrame(() => {
+      amountsRef.current?.scrollIntoView({
+        behavior: prefersReduced ? "auto" : "smooth",
+        block: "start",
+      });
+    });
+  };
   const [customAmount, setCustomAmount] = useState("");
   const [payment, setPayment] = useState<{
     isOpen: boolean;
@@ -285,7 +301,7 @@ export default function EventSeva() {
                     <li key={category.id}>
                       <button
                         type="button"
-                        onClick={() => setActiveCategoryId(category.id)}
+                        onClick={() => selectCategory(category.id, true)}
                         aria-pressed={isSelected}
                         className={`group block h-full w-full overflow-hidden rounded-xl border bg-white text-center shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${
                           isSelected ? "border-primary ring-1 ring-primary" : "border-gray-200"
@@ -313,7 +329,11 @@ export default function EventSeva() {
         )}
 
         {/* Amounts */}
-        <section className="px-5 py-12 sm:px-8">
+        <section
+          id="seva-amounts"
+          ref={amountsRef}
+          className="scroll-mt-28 px-5 py-12 sm:px-8"
+        >
           <div className="mx-auto max-w-6xl overflow-hidden rounded-xl border border-gray-200 shadow-sm">
             <div className="grid grid-cols-1 lg:grid-cols-[16rem_1fr]">
               <nav
@@ -325,7 +345,7 @@ export default function EventSeva() {
                     key={category.id}
                     type="button"
                     aria-current={category.id === selectedId}
-                    onClick={() => setActiveCategoryId(category.id)}
+                    onClick={() => selectCategory(category.id)}
                     className={`whitespace-nowrap rounded-lg px-4 py-3.5 text-left text-base font-semibold transition-colors lg:w-full lg:whitespace-normal ${
                       category.id === selectedId
                         ? "bg-primary/10 text-primary"
