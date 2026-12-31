@@ -234,7 +234,7 @@ export default function EventSeva() {
                   {event.title}
                 </h1>
                 {event.description && (
-                  <p className="mt-3 max-w-2xl text-base font-medium text-white/90 md:text-xl">
+                  <p className="mt-3 max-w-2xl text-base font-medium text-white md:text-xl">
                     {event.description}
                   </p>
                 )}
@@ -517,8 +517,8 @@ export default function EventSeva() {
                 <div className="space-y-6 bg-primary p-7 sm:p-10">
                   {activeQuotes.map((quote) => (
                     <div key={quote.id}>
-                      <h3 className="text-lg font-bold text-secondary">{quote.reference}</h3>
-                      <p className="mt-2 text-base leading-[1.75] text-white/90">{quote.text}</p>
+                      <h3 className="text-lg font-bold text-white">{quote.reference}</h3>
+                      <p className="mt-2 text-base leading-[1.75] text-white">{quote.text}</p>
                     </div>
                   ))}
                 </div>
