@@ -3,12 +3,14 @@ import fs from "fs";
 import path from "path";
 import { db } from "./db";
 import { 
-  users, banners, quotes, donationCategories, donationCards, eventDonationCards, bankDetails, eventBankDetails, categoryBankDetails, events, gallery, videos, liveVideos,
+  users, banners, quotes, donationCategories, donationCards, eventDonationCards,
+  eventSevaCategories, eventQuotes, bankDetails, eventBankDetails, categoryBankDetails, events, gallery, videos, liveVideos,
   testimonials, contactMessages, socialLinks, donations, subscriptions,
   stats, schedules, blogPosts, conversations, messages, auditLogs,
   type User, type InsertUser, type Banner, type InsertBanner,
   type Quote, type InsertQuote, type DonationCategory, type InsertDonationCategory,
   type DonationCard, type InsertDonationCard, type EventDonationCard, type InsertEventDonationCard,
+  type EventSevaCategory, type InsertEventSevaCategory, type EventQuote, type InsertEventQuote,
   type BankDetails, type InsertBankDetails, type CategoryBankDetails, type InsertCategoryBankDetails,
   type Event, type InsertEvent, type Gallery, type InsertGallery,
   type Video, type InsertVideo, type LiveVideo, type InsertLiveVideo, type Testimonial, type InsertTestimonial,
@@ -458,6 +460,58 @@ export class DatabaseStorage implements IStorage {
   async deleteEventDonationCard(id: number): Promise<boolean> {
     const result = await db.delete(eventDonationCards).where(eq(eventDonationCards.id, id));
     return result.rowCount > 0;
+  }
+
+  // ---- Event seva groups and scripture quotes ----
+  async getEventBySlug(slug: string): Promise<Event | undefined> {
+    const [event] = await db.select().from(events).where(eq(events.slug, slug));
+    return event;
+  }
+
+  async getEventSevaCategories(eventId: number): Promise<EventSevaCategory[]> {
+    return await db.select().from(eventSevaCategories)
+      .where(eq(eventSevaCategories.eventId, eventId))
+      .orderBy(eventSevaCategories.sortOrder);
+  }
+
+  async createEventSevaCategory(data: InsertEventSevaCategory): Promise<EventSevaCategory> {
+    const [row] = await db.insert(eventSevaCategories).values(data).returning();
+    return row;
+  }
+
+  async updateEventSevaCategory(id: number, data: Partial<EventSevaCategory>): Promise<EventSevaCategory | undefined> {
+    const [row] = await db.update(eventSevaCategories)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(eventSevaCategories.id, id)).returning();
+    return row;
+  }
+
+  async deleteEventSevaCategory(id: number): Promise<boolean> {
+    const result = await db.delete(eventSevaCategories).where(eq(eventSevaCategories.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  async getEventQuotes(eventId: number): Promise<EventQuote[]> {
+    return await db.select().from(eventQuotes)
+      .where(eq(eventQuotes.eventId, eventId))
+      .orderBy(eventQuotes.sortOrder);
+  }
+
+  async createEventQuote(data: InsertEventQuote): Promise<EventQuote> {
+    const [row] = await db.insert(eventQuotes).values(data).returning();
+    return row;
+  }
+
+  async updateEventQuote(id: number, data: Partial<EventQuote>): Promise<EventQuote | undefined> {
+    const [row] = await db.update(eventQuotes)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(eventQuotes.id, id)).returning();
+    return row;
+  }
+
+  async deleteEventQuote(id: number): Promise<boolean> {
+    const result = await db.delete(eventQuotes).where(eq(eventQuotes.id, id));
+    return (result.rowCount ?? 0) > 0;
   }
 
   // Gallery operations

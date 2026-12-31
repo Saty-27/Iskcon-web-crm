@@ -9,6 +9,7 @@ import receiptRoutes from "./routes/receipt";
 import chatRoutes from "./routes/chat";
 import { validatePaymentConfig } from "./paymentConfig";
 import { initializeStatsAndSchedules } from "./initializeData";
+import { initializeEventSeva } from "./initializeEventSeva";
 import { initializeBlogData } from "./initializeBlogData";
 import { initializeChatDatabase } from "./initChatDb";
 import { initializeRbacDatabase } from "./initRbacDb";
@@ -92,6 +93,9 @@ app.use((req, res, next) => {
   
   // Initialize blog data
   await initializeBlogData();
+
+  // Seed the New Year seva page (event, seva groups, donation amounts)
+  await initializeEventSeva();
   
   // Initialize chat database and indexes
   await initializeChatDatabase();

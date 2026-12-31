@@ -978,6 +978,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Event Donation Cards API endpoints
+  // ---- Seva page: event by slug, seva groups, scripture quotes ----
+  app.get("/api/events/slug/:slug", async (req, res) => {
+    try {
+      const event = await storage.getEventBySlug(req.params.slug);
+      if (!event) return res.status(404).json({ message: "Event not found" });
+      res.json(event);
+    } catch (error) {
+      res.status(500).json({ message: "Error fetching event" });
+    }
+  });
+
+  app.get("/api/events/:eventId/seva-categories", async (req, res) => {
+    try {
+      res.json(await storage.getEventSevaCategories(parseInt(req.params.eventId)));
+    } catch (error) {
+      res.status(500).json({ message: "Error fetching seva categories" });
+    }
+  });
+
+  app.get("/api/events/:eventId/quotes", async (req, res) => {
+    try {
+      res.json(await storage.getEventQuotes(parseInt(req.params.eventId)));
+    } catch (error) {
+      res.status(500).json({ message: "Error fetching event quotes" });
+    }
+  });
+
   app.get("/api/events/:eventId/donation-cards", async (req, res) => {
     try {
       const eventId = parseInt(req.params.eventId);
@@ -2307,7 +2334,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         cardId,
         eventId,
         eventCardId,
-        isCustomAmount
+        isCustomAmount,
+        purpose
       } = req.body;
 
       // Validate required fields
@@ -2340,13 +2368,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Generate unique transaction ID
       const txnid = `TXN_${nanoid(12)}_${Date.now()}`;
+
+      // What the donor is giving towards. The seva page sends a full label
+      // such as "Happy New Year 2027 - Anna Daan - 25 Meals".
+      const donationPurpose: string =
+        (typeof purpose === 'string' && purpose.trim())
+          ? purpose.trim()
+          : (isCustomAmount ? "Custom Donation" : (cardId ? "Donation Card" : "Event Donation"));
+
+      // PayU rejects some punctuation in productinfo and it is part of the
+      // hash, so send a flattened ASCII version of the same label.
+      const payuProductInfo = donationPurpose
+        .replace(/[^\x20-\x7E]/g, '-')
+        .replace(/[|]/g, '-')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 100) || 'Donation';
       
       // PayU required parameters
       const payuParams = {
         key: process.env.PAYU_MERCHANT_KEY,
         txnid: txnid,
         amount: parseFloat(amount).toFixed(2),
-        productinfo: isCustomAmount ? "Custom Donation" : (cardId ? "Donation Card" : "Event Donation"),
+        productinfo: payuProductInfo,
         firstname: name.split(' ')[0],
         lastname: name.split(' ').slice(1).join(' ') || '',
         email: email,
@@ -2397,6 +2441,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         status: 'pending' as const,
         categoryId: categoryId || null,
         eventId: eventId || null,
+        purpose: donationPurpose,
         userId: req.session?.userId || null
       };
 
