@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useParams } from "wouter";
+import { useLocation, useParams } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,6 +13,7 @@ import PaymentModal from '@/components/payment/PaymentModal';
 
 export default function EventDonation() {
   const { eventId } = useParams();
+  const [, setLocation] = useLocation();
   const [selectedPrice, setSelectedPrice] = useState<string>("");
   const [isDescriptionModalOpen, setIsDescriptionModalOpen] = useState(false);
   const [paymentModal, setPaymentModal] = useState<{
@@ -40,6 +41,14 @@ export default function EventDonation() {
     queryKey: [`/api/events/${eventId}`],
     enabled: !!eventId,
   });
+
+  // Events with their own seva page (a slug) are served by /event/:slug.
+  // Every card on the site still points here, so forward them.
+  useEffect(() => {
+    if (event?.slug) {
+      setLocation(`/event/${event.slug}`, { replace: true });
+    }
+  }, [event?.slug, setLocation]);
 
   const { data: eventDonationCards = [], isLoading: cardsLoading } = useQuery<EventDonationCard[]>({
     queryKey: [`/api/events/${eventId}/donation-cards`],
