@@ -218,7 +218,7 @@ export default function EventSeva() {
 
       <Header />
 
-      <main className="bg-white">
+      <main className="bg-background">
         {/* Banner */}
         {event.imageUrl && (
           <section className="relative">
