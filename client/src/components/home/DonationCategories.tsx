@@ -74,7 +74,7 @@ const DonationCategories = () => {
                 <h3 className="font-poppins font-semibold text-xl text-primary mb-2">{category.name}</h3>
                 <p className="font-opensans text-dark mb-6">{truncateDescription(category.description || '')}</p>
                 <Link 
-                  href={`/donate/${category.id}`}
+                  href={category.link || `/donate/${category.id}`}
                   className="w-full bg-primary text-white font-poppins font-medium py-3 rounded-lg hover:bg-opacity-90 transition-colors block text-center"
                 >
                   Donate Now

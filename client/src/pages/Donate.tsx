@@ -120,7 +120,7 @@ const Donate = () => {
                   .filter(category => category.isActive)
                   .sort((a, b) => a.order - b.order)
                   .map((category) => (
-                    <Link key={category.id} href={`/donate/${category.id}`}>
+                    <Link key={category.id} href={category.link || `/donate/${category.id}`}>
                       <div className="bg-white rounded-xl overflow-hidden shadow-lg transition-transform hover:transform hover:scale-105 cursor-pointer">
                         {/* Category Image */}
                         {category.imageUrl && (

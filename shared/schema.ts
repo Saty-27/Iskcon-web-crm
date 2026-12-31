@@ -64,6 +64,9 @@ export const donationCategories = pgTable("donation_categories", {
   imageUrl: text("image_url").notNull(),
   imageAlt: text("image_alt"), // SEO alt text for category image
   heading: text("heading"),
+  // Optional override for where this card links. When set, the card goes
+  // here instead of /donate/:id - used for dedicated seva pages.
+  link: text("link"),
   isActive: boolean("is_active").default(true).notNull(),
   order: integer("order").notNull(),
   suggestedAmounts: json("suggested_amounts").$type<number[] | null>(),
